@@ -6,6 +6,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow">
 <title>Lesen Teil 2</title>
 <style>
   body {font-family: Arial, sans-serif; margin: 30px;}
@@ -43,6 +44,59 @@
   #navBox a:hover {
     text-decoration: underline;
   }
+
+  /* Lock overlay for password */
+  #lockOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  #lockBox {
+    background: #fff;
+    padding: 20px 24px;
+    border-radius: 10px;
+    max-width: 320px;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    font-family: Arial, sans-serif;
+  }
+  #lockBox h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+  #lockBox input[type="password"] {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0 10px;
+    box-sizing: border-box;
+  }
+  #lockBox button {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    background: purple;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #lockBox button:hover {
+    opacity: 0.9;
+  }
+  #lockError {
+    color: red;
+    font-size: 14px;
+    min-height: 18px;
+    margin-top: 5px;
+  }
+  body.locked {
+    overflow: hidden;
+  }
 </style>
 </head>
 <body>
@@ -54,6 +108,42 @@
 
 <div id="quiz"></div>
 <script>
+// === Простий пароль для доступу до сторінки ===
+document.body.classList.add('locked');
+const CORRECT_PASSWORD = '1985';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.getElementById('lockOverlay');
+  const input = document.getElementById('lockPassword');
+  const btn = document.getElementById('lockBtn');
+  const error = document.getElementById('lockError');
+
+  function tryUnlock() {
+    if (!input) return;
+    if (input.value === CORRECT_PASSWORD) {
+      if (overlay) overlay.style.display = 'none';
+      document.body.classList.remove('locked');
+    } else {
+      if (error) error.textContent = 'Невірний пароль';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  if (btn) {
+    btn.addEventListener('click', tryUnlock);
+  }
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlock();
+    });
+    input.focus();
+  }
+});
+
+// === Кінець блоку з паролем ===
+
+
 const questions = [
   {
     blockTitle: 'Text 1 (вариант №1)',
@@ -473,5 +563,16 @@ function showResults() {
 }
 </script>
 <div id="results" style="display:none; margin-top:30px; padding:20px; border:2px solid #444; border-radius:8px; background:#eef;"></div>
+
+<div id="lockOverlay">
+  <div id="lockBox">
+    <h2>Введіть пароль</h2>
+    <p style="margin-top:0;font-size:14px;">Ця сторінка захищена. Введіть пароль, щоб продовжити.</p>
+    <input type="password" id="lockPassword" placeholder="Пароль" />
+    <button id="lockBtn">Увійти</button>
+    <div id="lockError"></div>
+  </div>
+</div>
+
 </body>
 </html>
